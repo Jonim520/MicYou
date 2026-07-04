@@ -45,6 +45,7 @@ data class AudioStreamUiState(
     val audioFormat: AudioFormat = AudioFormat.PCM_FLOAT,
     val isMuted: Boolean = false,
     val isAutoConfig: Boolean = true,
+    val isVideoEnabled: Boolean = false,
     // Error Dialog State
     val showErrorDialog: Boolean = false,
     val errorDetails: ConnectionErrorDetails? = null,
@@ -203,6 +204,8 @@ class AudioStreamViewModel : ViewModel() {
     val savedEqualizerConfig = EqualizerConfig(savedEqEnabled, savedEqGains, savedEqPreAmp)
 
         _uiState.update {
+            val savedVideoEnabled = settings.getBoolean("video_enabled", false)
+
             it.copy(
                 mode = effectiveMode,
                 transportProtocol = savedProtocol,
@@ -230,6 +233,7 @@ class AudioStreamViewModel : ViewModel() {
                 equalizerConfig = savedEqualizerConfig,
                 androidAudioSourceName = savedAndroidAudioSourceName,
                 isAutoConfig = savedIsAutoConfig,
+                isVideoEnabled = savedVideoEnabled,
                 performanceMode = savedPerformanceMode,
                 performanceConfig = PerformanceConfig.withBufferSizeMultiplier(savedBufferSizeMultiplier)
             )
@@ -271,6 +275,12 @@ class AudioStreamViewModel : ViewModel() {
         viewModelScope.launch {
             _audioEngine.isMuted.collect { muted ->
                 _uiState.update { it.copy(isMuted = muted) }
+            }
+        }
+
+        viewModelScope.launch {
+            _audioEngine.isVideoEnabled.collect { enabled ->
+                _uiState.update { it.copy(isVideoEnabled = enabled) }
             }
         }
 
@@ -343,6 +353,19 @@ class AudioStreamViewModel : ViewModel() {
         viewModelScope.launch {
             _audioEngine.setMute(newMuteState)
         }
+    }
+
+    fun toggleVideo() {
+        val newVideoState = !_uiState.value.isVideoEnabled
+        setVideoEnabled(newVideoState)
+    }
+
+    fun setVideoEnabled(enabled: Boolean) {
+        _uiState.update { it.copy(isVideoEnabled = enabled) }
+        viewModelScope.launch {
+            _audioEngine.setVideoEnabled(enabled)
+        }
+        settings.putBoolean("video_enabled", enabled)
     }
 
     fun startStream() {

@@ -9,6 +9,7 @@ message MessageWrapper {
     PluginSyncMessage pluginSync = 4;         // Plugin sync state
     PingMessage ping = 5;                     // Ping for latency
     PongMessage pong = 6;                     // Pong for latency
+    VideoPacketMessageOrdered videoPacket = 7; // Video frame packet
 }
 
 message ConnectMessage {
@@ -51,4 +52,17 @@ message AudioPacketMessage {
     int32 sampleRate = 2;
     int32 channelCount = 3;
     int32 audioFormat = 4;
+}
+
+message VideoPacketMessageOrdered {
+    int32 sequenceNumber = 1;
+    VideoPacketMessage videoPacket = 2;
+    int64 timestamp = 3;
+}
+
+message VideoPacketMessage {
+    bytes frameData = 1;
+    int32 width = 2;
+    int32 height = 3;
+    int32 frameFormat = 4;
 }

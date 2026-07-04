@@ -53,6 +53,8 @@ import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.MicOff
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Videocam
+import androidx.compose.material.icons.rounded.VideocamOff
 import androidx.compose.material.icons.rounded.Usb
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -754,6 +756,11 @@ private fun MobileBottomBar(
                 MobileMuteButton(
                     isMuted = state.isMuted,
                     onToggle = { viewModel.toggleMute() })
+
+                MobileVideoButton(
+                    isVideoEnabled = state.isVideoEnabled,
+                    onToggle = { viewModel.toggleVideo() },
+                    isStreaming = state.streamState == StreamState.Streaming)
     val enabledPlugins = state.plugins.filter { it.isEnabled }
     val pluginInteractionSource = remember { MutableInteractionSource() }
     val isPluginPressed by pluginInteractionSource.collectIsPressedAsState()
@@ -888,6 +895,60 @@ private fun MobileMuteButton(
                 if (isMuted) stringResource(R.string.unmuteLabel) else stringResource(R.string.muteLabel),
                 style = MaterialTheme.typography.labelMedium,
                 color = contentColor
+            )
+        }
+    }
+}
+
+@Composable
+private fun MobileVideoButton(
+    isVideoEnabled: Boolean,
+    isStreaming: Boolean,
+    onToggle: () -> Unit
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed) 0.9f else 1f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioHighBouncy)
+    )
+    val bgColor by animateColorAsState(
+        targetValue = if (isVideoEnabled) MaterialTheme.colorScheme.tertiaryContainer
+        else MaterialTheme.colorScheme.surfaceContainerHighest,
+        animationSpec = tween(200)
+    )
+    val contentColor by animateColorAsState(
+        targetValue = if (isVideoEnabled) MaterialTheme.colorScheme.onTertiaryContainer
+        else MaterialTheme.colorScheme.onSurfaceVariant,
+        animationSpec = tween(200)
+    )
+    val isEnabled = isStreaming
+
+    Surface(
+        shape = MaterialTheme.shapes.small,
+        color = if (isEnabled) bgColor else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.5f),
+        modifier = Modifier.scale(scale).clickable(
+            interactionSource = interactionSource,
+            indication = null,
+            enabled = isEnabled,
+            onClick = onToggle
+        )
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Icon(
+                if (isVideoEnabled) Icons.Rounded.Videocam else Icons.Rounded.VideocamOff,
+                contentDescription = null,
+                tint = if (isEnabled) contentColor else contentColor.copy(alpha = 0.4f),
+                modifier = Modifier.size(18.dp)
+            )
+            Text(
+                if (isVideoEnabled) "Camera On" else "Camera",
+                style = MaterialTheme.typography.labelMedium,
+                color = if (isEnabled) contentColor else contentColor.copy(alpha = 0.4f)
             )
         }
     }

@@ -85,6 +85,7 @@ data class AppUiState(
     val audioFormat: AudioFormat = AudioFormat.PCM_FLOAT,
     val isMuted: Boolean = false,
     val isAutoConfig: Boolean = true,
+    val isVideoEnabled: Boolean = false,
     
     // Error Dialog State
     val showErrorDialog: Boolean = false,
@@ -301,6 +302,7 @@ class MainViewModel : ViewModel() {
                         audioFormat = audioState.audioFormat,
                         isMuted = audioState.isMuted,
                         isAutoConfig = audioState.isAutoConfig,
+                        isVideoEnabled = audioState.isVideoEnabled,
                         showErrorDialog = audioState.showErrorDialog,
                         errorDetails = audioState.errorDetails,
                         showUdpWarningDialog = audioState.showUdpWarningDialog,
@@ -363,6 +365,8 @@ class MainViewModel : ViewModel() {
     // Audio Stream methods
     fun toggleStream() = audioStreamViewModel.toggleStream()
     fun toggleMute() = audioStreamViewModel.toggleMute()
+    fun toggleVideo() = audioStreamViewModel.toggleVideo()
+    fun setVideoEnabled(enabled: Boolean) = audioStreamViewModel.setVideoEnabled(enabled)
     fun startStream() = audioStreamViewModel.startStream()
     fun stopStream() = audioStreamViewModel.stopStream()
     fun setMode(mode: ConnectionMode) = audioStreamViewModel.setMode(mode)

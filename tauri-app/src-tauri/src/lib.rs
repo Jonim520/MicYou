@@ -445,12 +445,13 @@ async fn start_server(app_handle: AppHandle, state: State<'_, ServerState>, port
         }
     });
 
+    let app_handle_udp = app_handle.clone();
     let token_udp = cancel_token.clone();
     let port_udp = port + 1;
     let stats_udp = state.network_stats.clone();
     let bind_addr_udp = bind_addr.clone();
     tauri::async_runtime::spawn(async move {
-        if let Err(e) = udp_server::start_udp_server(audio_tx, port_udp, bind_addr_udp, token_udp, stats_udp).await {
+        if let Err(e) = udp_server::start_udp_server(audio_tx, port_udp, bind_addr_udp, token_udp, stats_udp, app_handle_udp).await {
             eprintln!("UDP Server error: {}", e);
         }
     });
@@ -721,6 +722,7 @@ async fn set_mute_state(_app: AppHandle, state: State<'_, ServerState>, is_muted
         plugin_sync: None,
         ping: None,
         pong: None,
+        video_packet: None,
     };
 
     let lock = state.connection_tx.lock().await;

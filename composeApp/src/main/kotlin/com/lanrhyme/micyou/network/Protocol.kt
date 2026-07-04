@@ -133,6 +133,57 @@ fun MessageWrapper.hasControlMessage(): Boolean {
     return connect != null || mute != null || pluginSync != null || ping != null || pong != null
 }
 
+/** 判断 MessageWrapper 是否包含视频包（应通过 UDP 发送） */
+fun MessageWrapper.hasVideoPacket(): Boolean {
+    return videoPacket != null
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+@Serializable
+data class VideoPacketMessage(
+    @ProtoNumber(1)
+    val frameData: ByteArray,
+    @ProtoNumber(2)
+    val width: Int,
+    @ProtoNumber(3)
+    val height: Int,
+    @ProtoNumber(4)
+    val frameFormat: Int
+) {
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other == null || this::class != other::class) return false
+
+        other as VideoPacketMessage
+
+        if (!frameData.contentEquals(other.frameData)) return false
+        if (width != other.width) return false
+        if (height != other.height) return false
+        if (frameFormat != other.frameFormat) return false
+
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = frameData.contentHashCode()
+        result = 31 * result + width
+        result = 31 * result + height
+        result = 31 * result + frameFormat
+        return result
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+@Serializable
+data class VideoPacketMessageOrdered(
+    @ProtoNumber(1)
+    val sequenceNumber: Int,
+    @ProtoNumber(2)
+    val videoPacket: VideoPacketMessage,
+    @ProtoNumber(3)
+    val timestamp: Long = 0
+)
+
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class MessageWrapper(
@@ -147,5 +198,7 @@ data class MessageWrapper(
     @ProtoNumber(5)
     val ping: PingMessage? = null,
     @ProtoNumber(6)
-    val pong: PongMessage? = null
+    val pong: PongMessage? = null,
+    @ProtoNumber(7)
+    val videoPacket: VideoPacketMessageOrdered? = null
 )

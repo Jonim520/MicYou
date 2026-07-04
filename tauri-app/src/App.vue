@@ -6,11 +6,12 @@ import { invoke } from '@tauri-apps/api/core';
 import { useI18n } from 'vue-i18n';
 
 // Icons
-import { Mic, Wifi, RadioTower, Globe, ChevronDown, CheckCircle2, Settings, Link, Unlink, RefreshCw, ActivitySquare as MonitoringIcon, X, Minus, VolumeX, Volume2, QrCode as QrCodeIcon, Loader2 } from '@lucide/vue';
+import { Mic, Wifi, RadioTower, Globe, ChevronDown, CheckCircle2, Settings, Link, Unlink, RefreshCw, ActivitySquare as MonitoringIcon, X, Minus, VolumeX, Volume2, QrCode as QrCodeIcon, Loader2, Video as VideoIcon } from '@lucide/vue';
 
 // Feature composables
 import { useServer } from './features/connection/composables/useServer';
 import { useAudio } from './features/audio/composables/useAudio';
+import { useVideo } from './features/video/composables/useVideo';
 import { useTheme } from './features/theme/composables/useTheme';
 import { useWindow } from './shared/composables/useWindow';
 import { useTray } from './shared/composables/useTray';
@@ -20,6 +21,7 @@ import ConnectionErrorDialog from './features/connection/components/ConnectionEr
 import QrCodeDialog from './features/connection/components/QrCodeDialog.vue';
 import AudioRing from './features/audio/components/AudioRing.vue';
 import MonitoringPanel from './features/audio/components/MonitoringPanel.vue';
+import VideoPanel from './features/video/components/VideoPanel.vue';
 import SettingsDialog from './features/settings/components/SettingsDialog.vue';
 import OnboardingWizard from './features/onboarding/components/OnboardingWizard.vue';
 import PocketLayout from './features/pocket/components/PocketLayout.vue';
@@ -43,6 +45,7 @@ const { t } = useI18n();
 
 // Feature composables
 const audio = useAudio();
+const video = useVideo();
 const server = useServer({ audioLevel: audio.audioLevel, isMuted: audio.isMuted });
 useTheme();
 const win = useWindow();
@@ -426,7 +429,8 @@ onUnmounted(() => {
         </div>
 
         <!-- Center Panel -->
-        <div class="haze-surface rounded-2xl flex flex-col items-center justify-center relative overflow-hidden group transition-all duration-300" :class="audio.showMonitoringPanel.value ? 'w-[44%]' : 'w-[62%]'">
+        <div class="haze-surface rounded-2xl flex flex-col items-center justify-center relative overflow-hidden group transition-all duration-300"
+             :class="(audio.showMonitoringPanel.value || video.showVideoPanel.value) ? (audio.showMonitoringPanel.value && video.showVideoPanel.value ? 'w-[38%]' : 'w-[50%]') : 'w-[62%]'">
           <!-- Central Visualizer & Action Button -->
           <div class="relative w-64 h-64 flex items-center justify-center transition-transform duration-200 absolute-center"
                :style="{ transform: `scale(${server.serverState.value === 'streaming' ? micScale : 1})` }">
@@ -451,9 +455,28 @@ onUnmounted(() => {
           </div>
         </div>
 
-        <!-- Right Panel (Monitoring) -->
-        <div v-if="audio.showMonitoringPanel.value" class="w-[28%] transition-all duration-300 min-w-0">
-          <MonitoringPanel :serverState="server.serverState.value" :audioLevel="audio.audioLevel.value" :metrics="audio.audioMetrics.value" />
+        <!-- Right Panels -->
+        <div
+          v-if="audio.showMonitoringPanel.value || video.showVideoPanel.value"
+          class="flex flex-col gap-3 transition-all duration-300 min-w-0"
+          :class="(audio.showMonitoringPanel.value && video.showVideoPanel.value) ? 'w-[34%]' : 'w-[28%]'"
+        >
+          <VideoPanel
+            v-if="video.showVideoPanel.value"
+            class="flex-1 min-h-0"
+            :videoFrameUrl="video.videoFrameUrl.value"
+            :videoWidth="video.videoWidth.value"
+            :videoHeight="video.videoHeight.value"
+            :isVideoActive="video.isVideoActive.value"
+            @close="video.showVideoPanel.value = false"
+          />
+          <MonitoringPanel
+            v-if="audio.showMonitoringPanel.value"
+            class="flex-1 min-h-0"
+            :serverState="server.serverState.value"
+            :audioLevel="audio.audioLevel.value"
+            :metrics="audio.audioMetrics.value"
+          />
         </div>
       </div>
 
@@ -473,6 +496,15 @@ onUnmounted(() => {
           >
             <VolumeX v-if="audio.isMuted.value" class="w-4 h-4" />
             <Volume2 v-else class="w-4 h-4" />
+          </button>
+
+          <button
+            @click="video.showVideoPanel.value = !video.showVideoPanel.value"
+            class="w-10 h-10 rounded-full flex items-center justify-center transition-colors"
+            :class="video.showVideoPanel.value ? 'bg-primary/20 text-primary' : 'bg-surface-variant/40 hover:bg-surface-variant/80 text-on-surface-variant'"
+            title="Camera"
+          >
+            <VideoIcon class="w-4 h-4" />
           </button>
 
           <button @click="audio.showMonitoringPanel.value = !audio.showMonitoringPanel.value" class="w-10 h-10 rounded-full flex items-center justify-center transition-colors" :class="audio.showMonitoringPanel.value ? 'bg-primary/20 text-primary' : 'bg-surface-variant/40 hover:bg-surface-variant/80 text-on-surface-variant'">

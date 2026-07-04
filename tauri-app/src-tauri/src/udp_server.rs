@@ -4,10 +4,27 @@ use prost::Message;
 use std::error::Error;
 use micyou_protocol::UDP_PACKET_MAGIC;
 use tokio::sync::mpsc::Sender;
-use micyou_protocol::micyou::{AudioPacketMessageOrdered, MessageWrapper};
+use micyou_protocol::micyou::{AudioPacketMessageOrdered, MessageWrapper, VideoPacketMessageOrdered};
 use tokio_util::sync::CancellationToken;
+use tauri::{AppHandle, Emitter};
 
-pub async fn start_udp_server(tx: Sender<AudioPacketMessageOrdered>, port: u16, bind_address: String, cancel_token: CancellationToken, stats: std::sync::Arc<crate::stats::NetworkStats>) -> Result<(), Box<dyn Error + Send + Sync>> {
+#[derive(Clone, serde::Serialize)]
+pub struct VideoFrameEvent {
+    pub frame_data: Vec<u8>,
+    pub width: i32,
+    pub height: i32,
+    pub frame_format: i32,
+    pub timestamp: i64,
+}
+
+pub async fn start_udp_server(
+    tx: Sender<AudioPacketMessageOrdered>,
+    port: u16,
+    bind_address: String,
+    cancel_token: CancellationToken,
+    stats: std::sync::Arc<crate::stats::NetworkStats>,
+    app_handle: AppHandle,
+) -> Result<(), Box<dyn Error + Send + Sync>> {
     let addr: std::net::SocketAddr = format!("{}:{}", bind_address, port).parse()?;
     let socket2 = socket2::Socket::new(socket2::Domain::IPV4, socket2::Type::DGRAM, None)?;
     if let Err(e) = socket2.set_recv_buffer_size(2 * 1024 * 1024) {
@@ -92,6 +109,19 @@ pub async fn start_udp_server(tx: Sender<AudioPacketMessageOrdered>, port: u16, 
 
                             if let Err(e) = tx.send(audio_packet_ordered).await {
                                 eprintln!("Failed to send audio packet to channel: {}", e);
+                            }
+                        }
+
+                        if let Some(video_packet_ordered) = msg.video_packet {
+                            if let Some(ref video_packet) = video_packet_ordered.video_packet {
+                                let event = VideoFrameEvent {
+                                    frame_data: video_packet.frame_data.clone(),
+                                    width: video_packet.width,
+                                    height: video_packet.height,
+                                    frame_format: video_packet.frame_format,
+                                    timestamp: video_packet_ordered.timestamp,
+                                };
+                                let _ = app_handle.emit("video-frame", event);
                             }
                         }
                     }

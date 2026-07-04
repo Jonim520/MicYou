@@ -9,8 +9,17 @@ use tokio::sync::Mutex;
 use tauri::{AppHandle, Emitter};
 use serde::Serialize;
 use micyou_protocol::{PACKET_MAGIC, HANDSHAKE_CLIENT_STR, HANDSHAKE_SERVER_STR};
-use micyou_protocol::micyou::{MessageWrapper, AudioPacketMessageOrdered};
+use micyou_protocol::micyou::{MessageWrapper, AudioPacketMessageOrdered, VideoPacketMessageOrdered};
 use tokio_util::sync::CancellationToken;
+
+#[derive(Clone, serde::Serialize)]
+pub struct VideoFrameEvent {
+    pub frame_data: Vec<u8>,
+    pub width: i32,
+    pub height: i32,
+    pub frame_format: i32,
+    pub timestamp: i64,
+}
 
 #[cfg(windows)]
 type RawSocketHandle = std::os::windows::io::RawSocket;
@@ -168,6 +177,7 @@ async fn handle_client(mut socket: TcpStream, addr: SocketAddr, app_handle: AppH
                     timestamp: std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis() as i64,
                 }),
                 pong: None,
+                video_packet: None,
             };
             if tx_ping.send(ping_msg).await.is_err() {
                 break;
@@ -262,6 +272,19 @@ async fn handle_message(msg: MessageWrapper, tx: &tokio::sync::mpsc::Sender<Mess
         // Don't return here, message might contain ping/mute too, although unlikely
     }
 
+    if let Some(video_packet_ordered) = msg.video_packet {
+        if let Some(ref video_packet) = video_packet_ordered.video_packet {
+            let event = VideoFrameEvent {
+                frame_data: video_packet.frame_data.clone(),
+                width: video_packet.width,
+                height: video_packet.height,
+                frame_format: video_packet.frame_format,
+                timestamp: video_packet_ordered.timestamp,
+            };
+            let _ = app_handle.emit("video-frame", event);
+        }
+    }
+
     if let Some(ping) = msg.ping {
         let pong_msg = MessageWrapper {
             audio_packet: None,
@@ -272,6 +295,7 @@ async fn handle_message(msg: MessageWrapper, tx: &tokio::sync::mpsc::Sender<Mess
             pong: Some(micyou_protocol::micyou::PongMessage {
                 timestamp: ping.timestamp,
             }),
+            video_packet: None,
         };
         
         let _ = tx.send(pong_msg).await;

@@ -64,6 +64,12 @@ import com.lanrhyme.micyou.viewmodel.TransportProtocol
 import com.lanrhyme.micyou.network.hasControlMessage
 import com.lanrhyme.micyou.network.MuteMessage
 import com.lanrhyme.micyou.network.PongMessage
+import com.lanrhyme.micyou.network.VideoPacketMessage
+import com.lanrhyme.micyou.network.VideoPacketMessageOrdered
+import com.lanrhyme.micyou.video.CameraEngine
+import com.lanrhyme.micyou.video.VideoFrameFormat
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.Flow
 /**
  * Converts OutputStream to ByteWriteChannel using the current coroutine context.
  */
@@ -141,6 +147,13 @@ class AudioEngine constructor() {
 
     private val _isMuted = MutableStateFlow(false)
     val isMuted: Flow<Boolean> = _isMuted
+
+    private val cameraEngine = CameraEngine()
+    private val _isVideoEnabled = MutableStateFlow(false)
+    val isVideoEnabled: Flow<Boolean> = _isVideoEnabled
+
+    private var videoJob: Job? = null
+    private var videoSequenceNumber = 0
 
     private var job: Job? = null
     private val startStopMutex = Mutex()
@@ -372,6 +385,12 @@ class AudioEngine constructor() {
                         _lastError.value = null
                         connectionComplete?.complete(Unit)
 
+                        val videoSenderJob = if (_isVideoEnabled.value && mode == ConnectionMode.Wifi && transportProtocol != TransportProtocol.Tcp) {
+                            launch {
+                                startVideoSending()
+                            }
+                        } else null
+
                         if (enableStreamingNotification) {
                             val context = ContextHelper.getContext()
                             if (context != null) {
@@ -591,6 +610,11 @@ class AudioEngine constructor() {
                     } finally {
                         Logger.d("AudioEngine", "Cleaning up resources")
                         try {
+                            videoSenderJob?.cancel()
+                            videoJob?.cancel()
+                            videoJob = null
+                            cameraEngine.stop()
+
                             // Capture local refs to avoid interfering with a new start
                             val localNs = noiseSuppressor
                             val localAgc = automaticGainControl
@@ -769,6 +793,113 @@ class AudioEngine constructor() {
                     start(savedIp, savedPort, savedMode, true, savedSampleRate, savedChannelCount, savedAudioFormat, savedTransportProtocol)
                 }
             }
+        }
+    }
+
+    fun setVideoEnabled(enabled: Boolean) {
+        _isVideoEnabled.value = enabled
+        Logger.d("AudioEngine", "Video enabled set to: $enabled")
+
+        if (isRunning && _state.value == StreamState.Streaming && savedMode == ConnectionMode.Wifi) {
+            if (enabled && videoJob == null) {
+                CoroutineScope(Dispatchers.IO).launch {
+                    startVideoSending()
+                }
+            } else if (!enabled && videoJob != null) {
+                CoroutineScope(Dispatchers.IO).launch {
+                    stopVideoSending()
+                }
+            }
+        }
+    }
+
+    fun setVideoConfig(width: Int, height: Int, fps: Int, frontCamera: Boolean) {
+        cameraEngine.setConfig(width, height, fps, frontCamera)
+    }
+
+    private suspend fun startVideoSending() {
+        if (videoJob != null) {
+            Logger.w("AudioEngine", "Video sending already running")
+            return
+        }
+
+        Logger.i("AudioEngine", "Starting video sending...")
+        videoSequenceNumber = 0
+
+        val cameraStarted = cameraEngine.start()
+        if (!cameraStarted) {
+            Logger.e("AudioEngine", "Failed to start camera")
+            _isVideoEnabled.value = false
+            return
+        }
+
+        videoJob = CoroutineScope(Dispatchers.IO).launch {
+            try {
+                val frameChannel = cameraEngine.frameChannel ?: return@launch
+                Logger.i("AudioEngine", "Video sending started")
+
+                for (frame in frameChannel) {
+                    if (!isActive) break
+
+                    try {
+                        val videoPacket = VideoPacketMessage(
+                            frameData = frame.frameData,
+                            width = frame.width,
+                            height = frame.height,
+                            frameFormat = frame.format.value
+                        )
+
+                        val wrapper = MessageWrapper(
+                            videoPacket = VideoPacketMessageOrdered(
+                                sequenceNumber = videoSequenceNumber++,
+                                videoPacket = videoPacket,
+                                timestamp = frame.timestamp
+                            )
+                        )
+
+                        if (udpSocket != null && udpServerAddress != null) {
+                            sendVideoPacketViaUdp(wrapper)
+                        } else {
+                            sendChannel?.send(wrapper)
+                        }
+                    } catch (e: Exception) {
+                        Logger.w("AudioEngine", "Error sending video frame: ${e.message}")
+                    }
+                }
+            } catch (e: Exception) {
+                Logger.e("AudioEngine", "Video sending error", e)
+            } finally {
+                Logger.i("AudioEngine", "Video sending stopped")
+            }
+        }
+    }
+
+    private suspend fun stopVideoSending() {
+        videoJob?.cancel()
+        videoJob = null
+        cameraEngine.stop()
+        Logger.i("AudioEngine", "Video sending stopped")
+    }
+
+    @OptIn(ExperimentalSerializationApi::class)
+    private fun sendVideoPacketViaUdp(wrapper: MessageWrapper) {
+        try {
+            val packetBytes = proto.encodeToByteArray(MessageWrapper.serializer(), wrapper)
+            val length = packetBytes.size
+            val header = ByteArray(8).apply {
+                this[0] = (UDP_PACKET_MAGIC shr 24).toByte()
+                this[1] = (UDP_PACKET_MAGIC shr 16).toByte()
+                this[2] = (UDP_PACKET_MAGIC shr 8).toByte()
+                this[3] = UDP_PACKET_MAGIC.toByte()
+                this[4] = (length shr 24).toByte()
+                this[5] = (length shr 16).toByte()
+                this[6] = (length shr 8).toByte()
+                this[7] = length.toByte()
+            }
+            val udpPacket = DatagramPacket(header + packetBytes, 8 + length, udpServerAddress)
+            udpSocket?.send(udpPacket)
+        } catch (e: Exception) {
+            Logger.w("AudioEngine", "UDP video send failed: ${e.message}")
         }
     }
 
