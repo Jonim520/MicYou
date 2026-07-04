@@ -4,7 +4,7 @@ use prost::Message;
 use std::error::Error;
 use micyou_protocol::UDP_PACKET_MAGIC;
 use tokio::sync::mpsc::Sender;
-use micyou_protocol::micyou::{AudioPacketMessageOrdered, MessageWrapper, VideoPacketMessageOrdered};
+use micyou_protocol::micyou::{AudioPacketMessageOrdered, MessageWrapper};
 use tokio_util::sync::CancellationToken;
 use tauri::{AppHandle, Emitter};
 

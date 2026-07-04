@@ -9,7 +9,7 @@ use tokio::sync::Mutex;
 use tauri::{AppHandle, Emitter};
 use serde::Serialize;
 use micyou_protocol::{PACKET_MAGIC, HANDSHAKE_CLIENT_STR, HANDSHAKE_SERVER_STR};
-use micyou_protocol::micyou::{MessageWrapper, AudioPacketMessageOrdered, VideoPacketMessageOrdered};
+use micyou_protocol::micyou::{MessageWrapper, AudioPacketMessageOrdered};
 use tokio_util::sync::CancellationToken;
 
 #[derive(Clone, serde::Serialize)]

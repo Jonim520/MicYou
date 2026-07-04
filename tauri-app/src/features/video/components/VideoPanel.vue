@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { Video as VideoIcon, X } from 'lucide-vue-next';
+import { Video as VideoIcon, X } from '@lucide/vue';
 
 const props = defineProps<{
   videoFrameUrl: string | null;
