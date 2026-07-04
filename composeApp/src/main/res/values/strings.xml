@@ -266,6 +266,8 @@
     <string name="permissionPostNotificationsLabel">Notifications</string>
     <string name="permissionRecordAudioDesc">Required to capture and transmit audio from your device to the computer.</string>
     <string name="permissionRecordAudioLabel">Microphone</string>
+    <string name="permissionCameraDesc">Required to capture and transmit video from your camera to the computer.</string>
+    <string name="permissionCameraLabel">Camera</string>
     <string name="permissionRequestButton">Grant Permissions</string>
     <string name="permissionRequired">Required</string>
     <string name="permissionRequiredHint">Required permissions must be granted to use the app.</string>

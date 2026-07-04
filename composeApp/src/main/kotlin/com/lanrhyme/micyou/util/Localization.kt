@@ -32,6 +32,11 @@ enum class PermissionType(val labelKey: String, val descKey: String, val isRequi
         descKey = "permissionRecordAudioDesc",
         isRequired = true
     ),
+    CAMERA(
+        labelKey = "permissionCameraLabel",
+        descKey = "permissionCameraDesc",
+        isRequired = true
+    ),
     POST_NOTIFICATIONS(
         labelKey = "permissionPostNotificationsLabel",
         descKey = "permissionPostNotificationsDesc",

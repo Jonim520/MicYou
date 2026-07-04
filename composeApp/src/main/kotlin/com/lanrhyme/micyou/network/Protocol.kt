@@ -135,6 +135,56 @@ fun MessageWrapper.hasControlMessage(): Boolean {
 
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
+data class VideoPacketMessage(
+    @ProtoNumber(1)
+    val buffer: ByteArray,
+    @ProtoNumber(2)
+    val width: Int,
+    @ProtoNumber(3)
+    val height: Int,
+    @ProtoNumber(4)
+    val timestamp: Long,
+    @ProtoNumber(5)
+    val isKeyFrame: Boolean
+) {
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other == null || this::class != other::class) return false
+
+        other as VideoPacketMessage
+
+        if (!buffer.contentEquals(other.buffer)) return false
+        if (width != other.width) return false
+        if (height != other.height) return false
+        if (timestamp != other.timestamp) return false
+        if (isKeyFrame != other.isKeyFrame) return false
+
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = buffer.contentHashCode()
+        result = 31 * result + width
+        result = 31 * result + height
+        result = 31 * result + timestamp.hashCode()
+        result = 31 * result + isKeyFrame.hashCode()
+        return result
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+@Serializable
+data class VideoPacketMessageOrdered(
+    @ProtoNumber(1)
+    val sequenceNumber: Int,
+    @ProtoNumber(2)
+    val videoPacket: VideoPacketMessage,
+    @ProtoNumber(3)
+    val timestamp: Long = 0
+)
+
+@OptIn(ExperimentalSerializationApi::class)
+@Serializable
 data class MessageWrapper(
     @ProtoNumber(1)
     val audioPacket: AudioPacketMessageOrdered? = null,
@@ -147,5 +197,7 @@ data class MessageWrapper(
     @ProtoNumber(5)
     val ping: PingMessage? = null,
     @ProtoNumber(6)
-    val pong: PongMessage? = null
+    val pong: PongMessage? = null,
+    @ProtoNumber(7)
+    val videoPacket: VideoPacketMessageOrdered? = null
 )

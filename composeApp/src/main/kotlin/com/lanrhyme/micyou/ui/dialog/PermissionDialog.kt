@@ -67,6 +67,16 @@ fun getRequiredPermissions(activity: ComponentActivity): List<PermissionState> {
         )
     )
 
+    // 摄像头权限 - 必选，所有版本都需要
+    permissions.add(
+        PermissionState(
+            type = PermissionType.CAMERA,
+            manifestPermission = Manifest.permission.CAMERA,
+            isGranted = ContextCompat.checkSelfPermission(activity, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED,
+            minSdkVersion = 0
+        )
+    )
+
     // 通知权限 - Android 13+ (API 33+)
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         permissions.add(
