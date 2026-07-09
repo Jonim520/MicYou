@@ -1,0 +1,165 @@
+page[lang="ug"] {
+  direction: rtl;
+}
+
+.rtl {
+  direction: rtl;
+}
+
+.rtl .flex {
+  flex-direction: row-reverse;
+}
+
+.rtl .flex-row-reverse {
+  flex-direction: row;
+}
+
+.rtl .flex-row {
+  flex-direction: row-reverse;
+}
+
+.rtl .justify-start {
+  justify-content: flex-end;
+}
+
+.rtl .justify-end {
+  justify-content: flex-start;
+}
+
+.rtl .items-start {
+  align-items: flex-end;
+}
+
+.rtl .items-end {
+  align-items: flex-start;
+}
+
+.rtl .text-left {
+  text-align: right;
+}
+
+.rtl .text-right {
+  text-align: left;
+}
+
+.rtl .float-left {
+  float: right;
+}
+
+.rtl .float-right {
+  float: left;
+}
+
+.rtl .mr-10 {
+  margin-left: 10rpx;
+  margin-right: 0;
+}
+
+.rtl .ml-10 {
+  margin-right: 10rpx;
+  margin-left: 0;
+}
+
+.rtl .mr-20 {
+  margin-left: 20rpx;
+  margin-right: 0;
+}
+
+.rtl .ml-20 {
+  margin-right: 20rpx;
+  margin-left: 0;
+}
+
+.rtl .pl-20 {
+  padding-right: 20rpx;
+  padding-left: 0;
+}
+
+.rtl .pr-20 {
+  padding-left: 20rpx;
+  padding-right: 0;
+}
+
+.rtl .card {
+  text-align: right;
+}
+
+.rtl .check-circle {
+  margin-left: 0;
+  margin-right: auto;
+}
+
+.rtl .icon-btn {
+  margin-left: 10rpx;
+  margin-right: 0;
+}
+
+.rtl .ellipsis {
+  direction: rtl;
+}
+
+.rtl .tabbar-item {
+  flex-direction: row-reverse;
+}
+
+.rtl .modal-content {
+  text-align: right;
+}
+
+.rtl .input {
+  direction: rtl;
+  text-align: right;
+}
+
+.rtl .picker {
+  direction: rtl;
+}
+
+.rtl .calendar-grid {
+  direction: rtl;
+}
+
+.rtl .chart-container {
+  direction: ltr;
+}
+
+.rtl .stats-card {
+  direction: rtl;
+}
+
+.rtl .habit-list-item {
+  flex-direction: row-reverse;
+}
+
+.rtl .habit-info {
+  text-align: right;
+}
+
+.rtl .habit-icon {
+  margin-right: 0;
+  margin-left: 20rpx;
+}
+
+.rtl .timer-display {
+  direction: ltr;
+}
+
+.rtl .diary-item {
+  text-align: right;
+}
+
+.rtl .settings-item {
+  flex-direction: row-reverse;
+}
+
+.rtl .language-switch {
+  flex-direction: row-reverse;
+}
+
+.rtl .guide-step {
+  text-align: right;
+}
+
+.rtl .share-card {
+  direction: rtl;
+}

@@ -1,0 +1,152 @@
+<view class="container {{isRTL ? 'rtl' : ''}}">
+  <view class="page-header">
+    <text class="page-title">{{t('settings')}}</text>
+  </view>
+
+  <view class="settings-list">
+    <view class="setting-card card">
+      <view class="setting-item" bindtap="showLanguageModal">
+        <view class="setting-left">
+          <text class="setting-icon">🌐</text>
+          <text class="setting-label">{{t('language')}}</text>
+        </view>
+        <view class="setting-right">
+          <text class="setting-value">{{currentLangText}}</text>
+          <text class="setting-arrow">›</text>
+        </view>
+      </view>
+
+      <view class="setting-item">
+        <view class="setting-left">
+          <text class="setting-icon">🔤</text>
+          <text class="setting-label">{{t('font_size')}}</text>
+        </view>
+        <view class="setting-right">
+          <view class="font-size-selector">
+            <view 
+              wx:for="{{fontSizes}}" 
+              wx:key="key"
+              class="font-size-option {{currentFontSize === item.key ? 'active' : ''}}"
+              bindtap="setFontSize"
+              data-size="{{item.key}}"
+            >
+              <text>{{item.label}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="setting-item">
+        <view class="setting-left">
+          <text class="setting-icon">🌙</text>
+          <text class="setting-label">{{t('dark_mode')}}</text>
+        </view>
+        <view class="setting-right">
+          <switch 
+            checked="{{darkMode}}" 
+            bindchange="toggleDarkMode"
+          />
+        </view>
+      </view>
+
+      <view class="setting-item">
+        <view class="setting-left">
+          <text class="setting-icon">🔔</text>
+          <text class="setting-label">{{t('reminder')}}</text>
+        </view>
+        <view class="setting-right">
+          <switch 
+            checked="{{reminderEnabled}}" 
+            bindchange="toggleReminder"
+          />
+        </view>
+      </view>
+    </view>
+
+    <view class="setting-card card">
+      <view class="setting-item" bindtap="syncData">
+        <view class="setting-left">
+          <text class="setting-icon">☁️</text>
+          <text class="setting-label">{{t('sync_data')}}</text>
+        </view>
+        <view class="setting-right">
+          <text class="setting-arrow">›</text>
+        </view>
+      </view>
+
+      <view class="setting-item" bindtap="exportData">
+        <view class="setting-left">
+          <text class="setting-icon">📤</text>
+          <text class="setting-label">{{t('export_report')}}</text>
+        </view>
+        <view class="setting-right">
+          <text class="setting-arrow">›</text>
+        </view>
+      </view>
+
+      <view class="setting-item" bindtap="clearData">
+        <view class="setting-left">
+          <text class="setting-icon">🗑️</text>
+          <text class="setting-label">{{t('clear_data')}}</text>
+        </view>
+        <view class="setting-right">
+          <text class="setting-arrow">›</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="setting-card card">
+      <view class="setting-item" bindtap="showShare">
+        <view class="setting-left">
+          <text class="setting-icon">📢</text>
+          <text class="setting-label">{{t('share')}}</text>
+        </view>
+        <view class="setting-right">
+          <text class="setting-arrow">›</text>
+        </view>
+      </view>
+
+      <view class="setting-item" bindtap="showAbout">
+        <view class="setting-left">
+          <text class="setting-icon">ℹ️</text>
+          <text class="setting-label">{{t('about')}}</text>
+        </view>
+        <view class="setting-right">
+          <text class="setting-value">v1.0.0</text>
+          <text class="setting-arrow">›</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{showLangModal}}" class="modal-overlay" bindtap="hideLanguageModal">
+    <view class="modal-content" bindtap.stop>
+      <view class="modal-header">
+        <text class="modal-title">{{t('language')}}</text>
+        <view class="close-btn" bindtap="hideLanguageModal">
+          <text>✕</text>
+        </view>
+      </view>
+      <view class="modal-body">
+        <view 
+          class="lang-option {{currentLang === 'zh' ? 'selected' : ''}}"
+          bindtap="selectLang"
+          data-lang="zh"
+        >
+          <text class="lang-icon">🇨🇳</text>
+          <text class="lang-name">{{t('language_zh')}}</text>
+          <text wx:if="{{currentLang === 'zh'}}" class="lang-check">✓</text>
+        </view>
+        <view 
+          class="lang-option {{currentLang === 'ug' ? 'selected' : ''}}"
+          bindtap="selectLang"
+          data-lang="ug"
+        >
+          <text class="lang-icon">🇺🇿</text>
+          <text class="lang-name">{{t('language_ug')}}</text>
+          <text wx:if="{{currentLang === 'ug'}}" class="lang-check">✓</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

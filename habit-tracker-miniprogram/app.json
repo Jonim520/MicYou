@@ -1,0 +1,56 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/habit/index",
+    "pages/stats/index",
+    "pages/timer/index",
+    "pages/diary/index",
+    "pages/settings/index"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTitleText": "习惯打卡",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f5f5f5"
+  },
+  "tabBar": {
+    "color": "#999999",
+    "selectedColor": "#10b981",
+    "borderStyle": "black",
+    "backgroundColor": "#ffffff",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "首页",
+        "iconPath": "images/home.png",
+        "selectedIconPath": "images/home-active.png"
+      },
+      {
+        "pagePath": "pages/habit/index",
+        "text": "习惯",
+        "iconPath": "images/habit.png",
+        "selectedIconPath": "images/habit-active.png"
+      },
+      {
+        "pagePath": "pages/stats/index",
+        "text": "统计",
+        "iconPath": "images/stats.png",
+        "selectedIconPath": "images/stats-active.png"
+      },
+      {
+        "pagePath": "pages/timer/index",
+        "text": "计时",
+        "iconPath": "images/timer.png",
+        "selectedIconPath": "images/timer-active.png"
+      },
+      {
+        "pagePath": "pages/diary/index",
+        "text": "日记",
+        "iconPath": "images/diary.png",
+        "selectedIconPath": "images/diary-active.png"
+      }
+    ]
+  },
+  "sitemapLocation": "sitemap.json"
+}

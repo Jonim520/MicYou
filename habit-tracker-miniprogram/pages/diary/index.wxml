@@ -1,0 +1,72 @@
+<view class="container {{isRTL ? 'rtl' : ''}}">
+  <view class="page-header">
+    <text class="page-title">{{t('diary')}}</text>
+    <view class="add-btn" bindtap="showAddDiary">
+      <text class="add-icon">+</text>
+    </view>
+  </view>
+
+  <view wx:if="{{diaries.length === 0}}" class="empty-state">
+    <text class="empty-icon">📔</text>
+    <text class="empty-text">{{t('no_diaries')}}</text>
+    <button class="btn-primary mt-20" bindtap="showAddDiary">{{t('add_diary')}}</button>
+  </view>
+
+  <view wx:else class="diary-list">
+    <view 
+      wx:for="{{diaries}}" 
+      wx:key="id" 
+      class="diary-item card"
+    >
+      <view class="diary-header">
+        <text class="diary-date">{{formatDate(item.createdAt)}}</text>
+        <view class="diary-actions">
+          <view class="action-btn" bindtap="readAloud" data-text="{{item.content}}">
+            <text>🔊</text>
+          </view>
+          <view class="action-btn" bindtap="deleteDiary" data-id="{{item.id}}">
+            <text>🗑️</text>
+          </view>
+        </view>
+      </view>
+      <text class="diary-content">{{item.content}}</text>
+      <view class="diary-footer">
+        <view wx:if="{{item.habitId}}" class="habit-tag">
+          <text>{{getHabitName(item.habitId)}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{showAddModal}}" class="modal-overlay" bindtap="hideAddDiary">
+    <view class="modal-content" bindtap.stop>
+      <view class="modal-header">
+        <text class="modal-title">{{t('add_diary')}}</text>
+        <view class="close-btn" bindtap="hideAddDiary">
+          <text>✕</text>
+        </view>
+      </view>
+      <view class="modal-body">
+        <textarea 
+          class="diary-input" 
+          placeholder="{{t('diary_content')}}" 
+          value="{{newDiaryContent}}"
+          bindinput="onDiaryInput"
+          maxlength="500"
+        ></textarea>
+        <view class="habit-selector">
+          <text class="selector-label">{{t('habit')}}</text>
+          <picker mode="selector" range="{{habitNames}}" range-key="name" bindchange="onHabitSelect">
+            <view class="picker-value">
+              <text>{{selectedHabit ? selectedHabit.name : t('please_select')}}</text>
+            </view>
+          </picker>
+        </view>
+      </view>
+      <view class="modal-footer">
+        <button class="btn-secondary" bindtap="hideAddDiary">{{t('cancel')}}</button>
+        <button class="btn-primary" bindtap="saveDiary">{{t('save')}}</button>
+      </view>
+    </view>
+  </view>
+</view>

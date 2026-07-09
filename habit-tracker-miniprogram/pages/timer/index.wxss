@@ -1,0 +1,248 @@
+.page-header {
+  padding: 30rpx 20rpx;
+}
+
+.page-title {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.timer-card {
+  padding: 40rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.timer-display {
+  text-align: center;
+  margin-bottom: 40rpx;
+}
+
+.timer-time {
+  font-size: 100rpx;
+  font-weight: 700;
+  color: #1f2937;
+  font-family: 'SF Mono', Monaco, monospace;
+}
+
+.timer-label {
+  font-size: 28rpx;
+  color: #6b7280;
+  margin-top: 12rpx;
+  display: block;
+}
+
+.timer-progress {
+  margin-bottom: 40rpx;
+}
+
+.progress-ring {
+  width: 320rpx;
+  height: 320rpx;
+  border-radius: 50%;
+  background: #f3f4f6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.progress-fill {
+  width: 300rpx;
+  height: 300rpx;
+  border-radius: 50%;
+  background: conic-gradient(#10b981 calc(var(--progress) * 1%), #ffffff 0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.progress-fill::before {
+  content: '';
+  position: absolute;
+  width: 260rpx;
+  height: 260rpx;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.timer-controls {
+  display: flex;
+  gap: 24rpx;
+  margin-bottom: 40rpx;
+}
+
+.control-btn {
+  padding: 24rpx 48rpx;
+  border-radius: 40rpx;
+  border: none;
+}
+
+.control-btn text {
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.start-btn {
+  background: linear-gradient(135deg, #10b981, #059669);
+}
+
+.start-btn text {
+  color: #ffffff;
+}
+
+.pause-btn {
+  background: #f59e0b;
+}
+
+.pause-btn text {
+  color: #ffffff;
+}
+
+.stop-btn {
+  background: #f3f4f6;
+}
+
+.stop-btn text {
+  color: #374151;
+}
+
+.mode-switch {
+  display: flex;
+  background: #f3f4f6;
+  border-radius: 12rpx;
+  padding: 8rpx;
+}
+
+.mode-tab {
+  padding: 16rpx 48rpx;
+  border-radius: 8rpx;
+}
+
+.mode-tab.active {
+  background: #ffffff;
+}
+
+.mode-tab text {
+  font-size: 26rpx;
+  color: #6b7280;
+}
+
+.mode-tab.active text {
+  color: #10b981;
+  font-weight: 600;
+}
+
+.stats-section {
+  padding: 30rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stats-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 30rpx;
+}
+
+.focus-stats {
+  display: flex;
+  gap: 80rpx;
+}
+
+.focus-stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.focus-num {
+  font-size: 48rpx;
+  font-weight: 700;
+  color: #10b981;
+}
+
+.focus-label {
+  font-size: 24rpx;
+  color: #6b7280;
+  margin-top: 8rpx;
+}
+
+.time-settings {
+  padding: 30rpx;
+}
+
+.settings-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 30rpx;
+}
+
+.setting-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 0;
+  border-bottom: 2rpx solid #f3f4f6;
+}
+
+.setting-item:last-child {
+  border-bottom: none;
+}
+
+.setting-label {
+  font-size: 28rpx;
+  color: #374151;
+}
+
+.time-picker {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+}
+
+.time-btn {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 50%;
+  background: #f3f4f6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  color: #374151;
+}
+
+.time-value {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #10b981;
+  min-width: 80rpx;
+  text-align: center;
+}
+
+.rtl .timer-controls {
+  flex-direction: row-reverse;
+}
+
+.rtl .mode-switch {
+  flex-direction: row-reverse;
+}
+
+.rtl .setting-item {
+  flex-direction: row-reverse;
+}
+
+.rtl .time-picker {
+  flex-direction: row-reverse;
+}
+
+.rtl .timer-time {
+  direction: ltr;
+}

@@ -1,0 +1,112 @@
+<view class="container {{isRTL ? 'rtl' : ''}}">
+  <view class="page-header">
+    <view class="back-btn" bindtap="goBack">
+      <text>‹</text>
+    </view>
+    <text class="page-title">{{isEdit ? t('edit_habit') : t('add_habit')}}</text>
+    <view class="save-btn" bindtap="saveHabit">
+      <text>{{t('save')}}</text>
+    </view>
+  </view>
+
+  <view class="form-section">
+    <view class="form-item">
+      <text class="form-label">{{t('habit_name')}}</text>
+      <input 
+        class="form-input" 
+        placeholder="{{t('please_input')}}" 
+        value="{{form.name}}"
+        bindinput="onNameInput"
+      />
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">{{t('habit_icon')}}</text>
+      <view class="icon-selector">
+        <view 
+          wx:for="{{icons}}" 
+          wx:key="*this"
+          class="icon-option {{form.icon === item ? 'selected' : ''}}"
+          bindtap="selectIcon"
+          data-icon="{{item}}"
+        >
+          <text>{{item}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">{{t('habit_color')}}</text>
+      <view class="color-selector">
+        <view 
+          wx:for="{{colors}}" 
+          wx:key="*this"
+          class="color-option {{form.color === item ? 'selected' : ''}}"
+          bindtap="selectColor"
+          data-color="{{item}}"
+          style="background: {{item}}"
+        ></view>
+      </view>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">{{t('habit_category')}}</text>
+      <view class="category-selector">
+        <view 
+          wx:for="{{categories}}" 
+          wx:key="key"
+          class="category-option {{form.category === item.key ? 'selected' : ''}}"
+          bindtap="selectCategory"
+          data-category="{{item.key}}"
+        >
+          <text>{{item.label}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">{{t('habit_frequency')}}</text>
+      <view class="frequency-selector">
+        <view 
+          wx:for="{{frequencies}}" 
+          wx:key="key"
+          class="frequency-option {{form.frequency === item.key ? 'selected' : ''}}"
+          bindtap="selectFrequency"
+          data-frequency="{{item.key}}"
+        >
+          <text>{{item.label}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">{{t('habit_target')}}</text>
+      <view class="target-selector">
+        <view 
+          wx:for="{{targets}}" 
+          wx:key="*this"
+          class="target-option {{form.target === item ? 'selected' : ''}}"
+          bindtap="selectTarget"
+          data-target="{{item}}"
+        >
+          <text>{{item}} {{t('times')}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">{{t('habit_reminder')}}</text>
+      <picker mode="time" value="{{form.reminder}}" bindchange="onReminderChange">
+        <view class="picker-value">
+          <text>{{form.reminder || t('please_select')}}</text>
+        </view>
+      </picker>
+    </view>
+  </view>
+
+  <view wx:if="{{isEdit}}" class="danger-section">
+    <button class="btn-danger" bindtap="deleteHabit">
+      {{t('delete_habit')}}
+    </button>
+  </view>
+</view>

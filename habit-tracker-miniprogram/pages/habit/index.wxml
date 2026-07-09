@@ -1,0 +1,112 @@
+<view class="container {{isRTL ? 'rtl' : ''}}">
+  <view class="page-header">
+    <text class="page-title">{{t('habit')}}</text>
+    <view class="add-btn" bindtap="goToAdd">
+      <text class="add-icon">+</text>
+    </view>
+  </view>
+
+  <view class="tabs">
+    <view 
+      wx:for="{{tabs}}" 
+      wx:key="key"
+      class="tab-item {{activeTab === item.key ? 'active' : ''}}"
+      bindtap="switchTab"
+      data-key="{{item.key}}"
+    >
+      <text class="tab-text">{{item.label}}</text>
+    </view>
+  </view>
+
+  <view wx:if="{{filteredHabits.length === 0}}" class="empty-state">
+    <text class="empty-icon">📋</text>
+    <text class="empty-text">{{t('no_habits')}}</text>
+  </view>
+
+  <view wx:else class="habit-list">
+    <view 
+      wx:for="{{filteredHabits}}" 
+      wx:key="id" 
+      class="habit-card card"
+      bindtap="showHabitDetail"
+      data-id="{{item.id}}"
+    >
+      <view class="habit-header">
+        <view class="habit-icon-wrapper" style="background: {{item.color}}">
+          <text class="habit-emoji">{{item.icon}}</text>
+        </view>
+        <view class="habit-meta">
+          <text class="habit-name">{{item.name}}</text>
+          <text class="habit-category-tag">{{getCategoryName(item.category)}}</text>
+        </view>
+        <view class="habit-status-badge {{item.status}}">
+          {{getStatusText(item.status)}}
+        </view>
+      </view>
+
+      <view class="habit-stats-row">
+        <view class="stat-item">
+          <text class="stat-num">{{item.streak}}</text>
+          <text class="stat-name">{{t('streak')}}</text>
+        </view>
+        <view class="stat-divider"></view>
+        <view class="stat-item">
+          <text class="stat-num">{{item.totalCompleted}}</text>
+          <text class="stat-name">{{t('total_completed')}}</text>
+        </view>
+        <view class="stat-divider"></view>
+        <view class="stat-item">
+          <text class="stat-num">{{item.bestStreak || 0}}</text>
+          <text class="stat-name">{{t('best_streak')}}</text>
+        </view>
+      </view>
+
+      <view class="habit-footer">
+        <text class="frequency-text">{{getFrequencyText(item.frequency)}}</text>
+        <view class="habit-actions">
+          <view class="action-icon-btn" bindtap.stop="editHabit" data-id="{{item.id}}">
+            <text>✏️</text>
+          </view>
+          <view class="action-icon-btn" bindtap.stop="deleteHabit" data-id="{{item.id}}">
+            <text>🗑️</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="calendar-section card">
+    <view class="calendar-header">
+      <text class="calendar-title">{{t('month_view')}}</text>
+      <view class="calendar-nav">
+        <text class="nav-btn" bindtap="prevMonth">‹</text>
+        <text class="month-title">{{currentMonthText}}</text>
+        <text class="nav-btn" bindtap="nextMonth">›</text>
+      </view>
+    </view>
+    <view class="calendar-grid">
+      <view class="calendar-weekdays">
+        <text wx:for="{{weekDays}}" wx:key="*this" class="weekday">{{item}}</text>
+      </view>
+      <view class="calendar-days">
+        <view 
+          wx:for="{{calendarDays}}" 
+          wx:key="date"
+          class="day-item {{item.isToday ? 'today' : ''}} {{item.isSelected ? 'selected' : ''}}"
+          bindtap="selectDate"
+          data-date="{{item.date}}"
+        >
+          <text class="day-num">{{item.day}}</text>
+          <view class="day-indicators">
+            <view 
+              wx:for="{{item.records}}" 
+              wx:key="habitId"
+              class="indicator-dot"
+              style="background: {{getHabitColor(item.habitId)}}"
+            ></view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

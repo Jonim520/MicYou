@@ -1,0 +1,81 @@
+<view class="container {{isRTL ? 'rtl' : ''}}">
+  <view class="page-header">
+    <text class="page-title">{{t('stats')}}</text>
+  </view>
+
+  <view class="stats-tabs">
+    <view 
+      wx:for="{{timeTabs}}" 
+      wx:key="key"
+      class="stats-tab {{activeTimeTab === item.key ? 'active' : ''}}"
+      bindtap="switchTimeTab"
+      data-key="{{item.key}}"
+    >
+      <text>{{item.label}}</text>
+    </view>
+  </view>
+
+  <view class="overview-card card">
+    <text class="overview-title">{{t('completion_rate')}}</text>
+    <view class="completion-ring">
+      <view class="ring-progress" style="--progress: {{completionRate}}%">
+        <text class="ring-value">{{completionRate}}%</text>
+      </view>
+    </view>
+    <view class="overview-stats">
+      <view class="overview-item">
+        <text class="overview-num">{{totalRecords}}</text>
+        <text class="overview-label">{{t('total_completed')}}</text>
+      </view>
+      <view class="overview-item">
+        <text class="overview-num">{{avgDaily}}</text>
+        <text class="overview-label">{{t('avg_daily')}}</text>
+      </view>
+      <view class="overview-item">
+        <text class="overview-num">{{longestStreak}}</text>
+        <text class="overview-label">{{t('best_streak')}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="chart-card card">
+    <text class="chart-title">{{t('completion_rate')}}</text>
+    <view class="bar-chart">
+      <view wx:for="{{chartData}}" wx:key="label" class="chart-item">
+        <view class="bar-wrapper">
+          <view class="bar-fill" style="height: {{item.value}}%"></view>
+        </view>
+        <text class="bar-label">{{item.label}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="ranking-card card">
+    <text class="ranking-title">{{t('habit_ranking')}}</text>
+    <view wx:if="{{rankingData.length === 0}}" class="empty-ranking">
+      <text>{{t('no_habits')}}</text>
+    </view>
+    <view wx:else class="ranking-list">
+      <view 
+        wx:for="{{rankingData}}" 
+        wx:key="id" 
+        class="ranking-item"
+      >
+        <view class="rank-badge {{item.rank <= 3 ? 'top' + item.rank : ''}}">
+          {{item.rank}}
+        </view>
+        <view class="habit-icon" style="background: {{item.color}}">
+          <text>{{item.icon}}</text>
+        </view>
+        <text class="habit-name">{{item.name}}</text>
+        <text class="habit-score">{{item.score}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="export-section">
+    <button class="btn-primary" bindtap="exportReport">
+      {{t('export_report')}}
+    </button>
+  </view>
+</view>

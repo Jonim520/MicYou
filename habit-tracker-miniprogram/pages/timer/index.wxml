@@ -1,0 +1,81 @@
+<view class="container {{isRTL ? 'rtl' : ''}}">
+  <view class="page-header">
+    <text class="page-title">{{t('timer')}}</text>
+  </view>
+
+  <view class="timer-card card">
+    <view class="timer-display">
+      <text class="timer-time">{{formatTime(timeLeft)}}</text>
+      <text class="timer-label">{{currentMode === 'focus' ? t('focus_time') : t('break_time')}}</text>
+    </view>
+
+    <view class="timer-progress">
+      <view class="progress-ring">
+        <view class="progress-fill" style="--progress: {{progressPercent}}%"></view>
+      </view>
+    </view>
+
+    <view class="timer-controls">
+      <view wx:if="{{!isRunning}}" class="control-btn start-btn" bindtap="startTimer">
+        <text>{{t('start_focus')}}</text>
+      </view>
+      <view wx:else class="control-btn pause-btn" bindtap="pauseTimer">
+        <text>{{t('pause_focus')}}</text>
+      </view>
+      <view class="control-btn stop-btn" bindtap="stopTimer">
+        <text>{{t('stop_focus')}}</text>
+      </view>
+    </view>
+
+    <view class="mode-switch">
+      <view 
+        class="mode-tab {{currentMode === 'focus' ? 'active' : ''}}"
+        bindtap="switchMode"
+        data-mode="focus"
+      >
+        <text>{{t('focus_time')}}</text>
+      </view>
+      <view 
+        class="mode-tab {{currentMode === 'break' ? 'active' : ''}}"
+        bindtap="switchMode"
+        data-mode="break"
+      >
+        <text>{{t('break_time')}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="stats-section card">
+    <text class="stats-title">{{t('focus_count')}}</text>
+    <view class="focus-stats">
+      <view class="focus-stat-item">
+        <text class="focus-num">{{todayFocusCount}}</text>
+        <text class="focus-label">{{t('today')}}</text>
+      </view>
+      <view class="focus-stat-item">
+        <text class="focus-num">{{totalFocusTime}}</text>
+        <text class="focus-label">{{t('minutes')}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="time-settings card">
+    <text class="settings-title">{{t('time_settings')}}</text>
+    <view class="setting-item">
+      <text class="setting-label">{{t('focus_time')}}</text>
+      <view class="time-picker">
+        <view class="time-btn" bindtap="adjustTime" data-type="focus" data-dir="-5">-5</view>
+        <text class="time-value">{{focusDuration}}</text>
+        <view class="time-btn" bindtap="adjustTime" data-type="focus" data-dir="+5">+5</view>
+      </view>
+    </view>
+    <view class="setting-item">
+      <text class="setting-label">{{t('break_time')}}</text>
+      <view class="time-picker">
+        <view class="time-btn" bindtap="adjustTime" data-type="break" data-dir="-1">-1</view>
+        <text class="time-value">{{breakDuration}}</text>
+        <view class="time-btn" bindtap="adjustTime" data-type="break" data-dir="+1">+1</view>
+      </view>
+    </view>
+  </view>
+</view>

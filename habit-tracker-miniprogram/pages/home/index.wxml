@@ -1,0 +1,102 @@
+<view class="container {{isRTL ? 'rtl' : ''}}">
+  <view class="header">
+    <view class="header-left">
+      <text class="greeting">{{greeting}}</text>
+      <text class="date">{{currentDate}}</text>
+    </view>
+    <view class="header-right">
+      <view class="lang-switch" bindtap="toggleLang">
+        <text class="lang-text">{{currentLangText}}</text>
+        <view class="lang-icon">{{isRTL ? '🇨🇳' : '🇺🇿'}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="stats-row">
+    <view class="stat-card">
+      <text class="stat-value">{{todayCompleted}}</text>
+      <text class="stat-label">{{t('today_check')}}</text>
+    </view>
+    <view class="stat-card">
+      <text class="stat-value">{{totalHabits}}</text>
+      <text class="stat-label">{{t('habit')}}</text>
+    </view>
+    <view class="stat-card">
+      <text class="stat-value">{{totalStreak}}</text>
+      <text class="stat-label">{{t('streak')}}</text>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-header">
+      <text class="section-title">{{t('today_check')}}</text>
+      <text class="section-action" bindtap="goToHabits">{{t('view_calendar')}}</text>
+    </view>
+    
+    <view wx:if="{{habits.length === 0}}" class="empty-state">
+      <text class="empty-icon">📝</text>
+      <text class="empty-text">{{t('no_habits')}}</text>
+      <button class="btn-primary mt-20" bindtap="goToAddHabit">{{t('add_habit')}}</button>
+    </view>
+
+    <view wx:else class="habit-list">
+      <view 
+        wx:for="{{habits}}" 
+        wx:key="id" 
+        class="habit-item card"
+        bindtap="toggleCheck"
+        data-id="{{item.id}}"
+      >
+        <view class="habit-left">
+          <view class="habit-icon" style="background: {{item.color}}">
+            <text class="icon-text">{{item.icon}}</text>
+          </view>
+          <view class="habit-info">
+            <text class="habit-name">{{item.name}}</text>
+            <text class="habit-category">{{getCategoryName(item.category)}}</text>
+          </view>
+        </view>
+        <view class="habit-right">
+          <view class="habit-stats">
+            <text class="streak-count">{{item.streak}}</text>
+            <text class="streak-label">{{t('streak')}}</text>
+          </view>
+          <view class="check-circle {{isChecked(item.id) ? 'active' : ''}}">
+            <text wx:if="{{isChecked(item.id)}}" class="check-icon">✓</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-header">
+      <text class="section-title">{{t('weekly_stats')}}</text>
+    </view>
+    <view class="weekly-chart card">
+      <view class="chart-bar-container">
+        <view wx:for="{{weekData}}" wx:key="date" class="chart-bar-item">
+          <view class="bar-wrapper">
+            <view class="bar-fill" style="height: {{item.percent}}%"></view>
+          </view>
+          <text class="bar-label">{{item.day}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="quick-actions">
+    <view class="action-btn" bindtap="goToTimer">
+      <text class="action-icon">⏱️</text>
+      <text class="action-text">{{t('timer')}}</text>
+    </view>
+    <view class="action-btn" bindtap="goToDiary">
+      <text class="action-icon">📔</text>
+      <text class="action-text">{{t('diary')}}</text>
+    </view>
+    <view class="action-btn" bindtap="goToStats">
+      <text class="action-icon">📊</text>
+      <text class="action-text">{{t('stats')}}</text>
+    </view>
+  </view>
+</view>
